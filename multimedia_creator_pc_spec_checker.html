@@ -1,0 +1,879 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Multimedia Creator PC Spec Checker</title>
+    <!-- Load Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Load Inter Font -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- Tailwind Configuration -->
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'system-ui', 'sans-serif'],
+                    },
+                    colors: {
+                        studio: {
+                            950: '#09090b',
+                            900: '#111114',
+                            800: '#18181c',
+                            700: '#27272e',
+                            accent: '#6366f1',
+                            accentHover: '#4f46e5',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        /* Custom Scrollbar & Glassmorphism Polish */
+        body {
+            background-color: #09090b;
+            background-image: 
+                radial-gradient(at 0% 0%, rgba(99, 102, 241, 0.12) 0px, transparent 50%),
+                radial-gradient(at 100% 0%, rgba(168, 85, 247, 0.10) 0px, transparent 50%),
+                radial-gradient(at 50% 100%, rgba(20, 184, 166, 0.08) 0px, transparent 50%);
+            background-attachment: fixed;
+            color: #f4f4f5;
+        }
+        .glass-card {
+            background: rgba(24, 24, 28, 0.72);
+            backdrop-filter: blur(14px);
+            -webkit-backdrop-filter: blur(14px);
+            border: 1px solid rgba(255, 255, 255, 0.07);
+        }
+        .os-card.active {
+            border-color: #6366f1;
+            background: rgba(99, 102, 241, 0.12);
+            box-shadow: 0 0 25px rgba(99, 102, 241, 0.2);
+        }
+        select {
+            background-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 20 20'%3e%3cpath stroke='%23a1a1aa' stroke-linecap='round' stroke-linejoin='round' stroke-width='1.5' d='M6 8l4 4 4-4'/%3e%3c/svg%3e");
+            background-position: right 0.75rem center;
+            background-repeat: no-repeat;
+            background-size: 1.25em 1.25em;
+            padding-right: 2.5rem;
+            -webkit-appearance: none;
+            -moz-appearance: none;
+            appearance: none;
+        }
+        /* Subtle fade-in for results */
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(8px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .animate-fade-in {
+            animation: fadeIn 0.35s ease-out forwards;
+        }
+    </style>
+</head>
+<body class="min-h-screen antialiased selection:bg-indigo-500 selection:text-white">
+
+    <!-- Main Container -->
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-12">
+
+        <!-- Header Section -->
+        <header class="text-center mb-10">
+            <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-indigo-500/10 border border-indigo-500/20 text-indigo-400 text-xs font-semibold uppercase tracking-wider mb-4">
+                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9.75 17L9 20l-1 1h8l-1-1-.75-3M3 13h18M5 17h14a2 2 0 002-2V5a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"></path>
+                </svg>
+                Studio Hardware Evaluator
+            </div>
+            <h1 class="text-3xl sm:text-5xl font-extrabold tracking-tight bg-gradient-to-r from-white via-zinc-200 to-zinc-400 bg-clip-text text-transparent mb-3">
+                Multimedia Creator PC Spec Checker
+            </h1>
+            <p class="text-zinc-400 max-w-2xl mx-auto text-sm sm:text-base">
+                Select your operating system and hardware specs to instantly check how smoothly your rig handles game dev, 3D lighting, animating, digital art, sound FX, and video editing.
+            </p>
+        </header>
+
+        <!-- Quick Presets Bar -->
+        <section class="mb-8">
+            <div class="flex flex-wrap items-center justify-center gap-2 sm:gap-3">
+                <span class="text-xs font-medium text-zinc-500 uppercase tracking-wider mr-1">Quick Presets:</span>
+                <button type="button" onclick="loadPreset('budget')" class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-medium bg-zinc-900/90 hover:bg-zinc-800 border border-zinc-700/80 text-zinc-200 transition active:scale-95">
+                    💻 Budget Laptop
+                </button>
+                <button type="button" onclick="loadPreset('midrange')" class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-medium bg-zinc-900/90 hover:bg-zinc-800 border border-zinc-700/80 text-zinc-200 transition active:scale-95">
+                    🎨 Mid-Range Creator
+                </button>
+                <button type="button" onclick="loadPreset('pro')" class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-medium bg-zinc-900/90 hover:bg-zinc-800 border border-zinc-700/80 text-zinc-200 transition active:scale-95">
+                    🚀 Pro Workstation
+                </button>
+                <button type="button" onclick="loadPreset('macM3Pro')" class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-medium bg-zinc-900/90 hover:bg-zinc-800 border border-zinc-700/80 text-zinc-200 transition active:scale-95">
+                    🍎 MacBook Pro M3 Pro
+                </button>
+                <button type="button" onclick="loadPreset('linuxDev')" class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-medium bg-zinc-900/90 hover:bg-zinc-800 border border-zinc-700/80 text-zinc-200 transition active:scale-95">
+                    🐧 Linux Indie Rig
+                </button>
+            </div>
+        </section>
+
+        <!-- Configuration Panel -->
+        <main class="glass-card rounded-3xl p-5 sm:p-8 shadow-2xl mb-10">
+            
+            <!-- Step 1: OS Selection -->
+            <div class="mb-8">
+                <h2 class="text-sm font-semibold text-zinc-300 uppercase tracking-wider mb-4 flex items-center gap-2">
+                    <span class="w-6 h-6 rounded-lg bg-indigo-500/20 text-indigo-400 flex items-center justify-center text-xs font-bold">1</span>
+                    Select Operating System
+                </h2>
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                    <!-- Windows Card -->
+                    <button type="button" id="os-windows" onclick="selectOS('windows')" class="os-card active flex items-center gap-4 p-4 rounded-2xl border border-zinc-700/80 bg-zinc-900/50 hover:bg-zinc-800/70 transition text-left cursor-pointer">
+                        <div class="w-12 h-12 rounded-xl bg-blue-500/15 text-blue-400 flex items-center justify-center shrink-0">
+                            <svg class="w-6 h-6 fill-current" viewBox="0 0 24 24">
+                                <path d="M0 3.449L9.75 2.1v9.451H0m10.949-9.602L24 0v11.4H10.949M0 12.6h9.75v9.451L0 20.699M10.949 12.6H24V24l-12.9-1.801"/>
+                            </svg>
+                        </div>
+                        <div>
+                            <div class="font-bold text-white text-base">Windows</div>
+                            <div class="text-xs text-zinc-400">Widest software & GPU support</div>
+                        </div>
+                    </button>
+
+                    <!-- macOS Card -->
+                    <button type="button" id="os-macos" onclick="selectOS('macos')" class="os-card flex items-center gap-4 p-4 rounded-2xl border border-zinc-700/80 bg-zinc-900/50 hover:bg-zinc-800/70 transition text-left cursor-pointer">
+                        <div class="w-12 h-12 rounded-xl bg-zinc-200/15 text-zinc-100 flex items-center justify-center shrink-0">
+                            <svg class="w-6 h-6 fill-current" viewBox="0 0 24 24">
+                                <path d="M18.71 19.5c-.83 1.24-1.71 2.45-3.05 2.47-1.34.03-1.77-.79-3.29-.79-1.53 0-2 .77-3.27.82-1.31.05-2.3-1.32-3.14-2.53C4.25 17 2.94 12.45 4.7 9.39c.87-1.52 2.43-2.48 4.12-2.51 1.28-.02 2.5.87 3.29.87.78 0 2.26-1.07 3.81-.91.65.03 2.47.26 3.64 1.98-.09.06-2.17 1.28-2.15 3.81.03 3.02 2.65 4.03 2.68 4.04-.03.07-.42 1.44-1.38 2.83M15.97 6.33c.64-.78 1.08-1.86.96-2.94-.93.04-2.06.62-2.72 1.4-.58.68-1.1 1.79-.96 2.84 1.04.08 2.09-.52 2.72-1.3z"/>
+                            </svg>
+                        </div>
+                        <div>
+                            <div class="font-bold text-white text-base">macOS</div>
+                            <div class="text-xs text-zinc-400">Apple Silicon & Unified Memory</div>
+                        </div>
+                    </button>
+
+                    <!-- Linux Card -->
+                    <button type="button" id="os-linux" onclick="selectOS('linux')" class="os-card flex items-center gap-4 p-4 rounded-2xl border border-zinc-700/80 bg-zinc-900/50 hover:bg-zinc-800/70 transition text-left cursor-pointer">
+                        <div class="w-12 h-12 rounded-xl bg-amber-500/15 text-amber-400 flex items-center justify-center shrink-0">
+                            <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M8 9l3 3-3 3m5 0h3M5 20h14a2 2 0 002-2V6a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"></path>
+                            </svg>
+                        </div>
+                        <div>
+                            <div class="font-bold text-white text-base">Linux</div>
+                            <div class="text-xs text-zinc-400">Open-source creative powerhouse</div>
+                        </div>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Step 2: Hardware Specs Form -->
+            <div class="mb-8">
+                <h2 class="text-sm font-semibold text-zinc-300 uppercase tracking-wider mb-4 flex items-center gap-2">
+                    <span class="w-6 h-6 rounded-lg bg-indigo-500/20 text-indigo-400 flex items-center justify-center text-xs font-bold">2</span>
+                    Enter Your Specs
+                </h2>
+                
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+                    <!-- CPU / Chip -->
+                    <div class="flex flex-col gap-2">
+                        <div class="flex items-center justify-between gap-2">
+                            <label for="cpu-select" class="text-sm font-medium text-zinc-300" id="cpu-label">CPU / Processor</label>
+                            <span id="cpu-count-badge" class="text-[11px] font-medium px-2 py-0.5 rounded-full bg-indigo-500/15 text-indigo-300 border border-indigo-500/20">0 CPUs</span>
+                        </div>
+                        <div class="relative">
+                            <input type="text" id="cpu-search" placeholder="Search processors (e.g., i9, 9950X, M4 Max, Threadripper)..." oninput="filterCPUs()" class="w-full rounded-xl bg-zinc-900/90 border border-zinc-700/80 text-white placeholder-zinc-500 pl-9 pr-3 py-2 text-xs focus:outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 transition">
+                            <svg class="w-3.5 h-3.5 text-zinc-500 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path>
+                            </svg>
+                        </div>
+                        <select id="cpu-select" class="w-full rounded-xl bg-zinc-900 border border-zinc-700 text-white px-4 py-3 text-sm focus:outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 transition cursor-pointer">
+                            <!-- Dynamically populated by JS -->
+                        </select>
+                        <div id="cpu-specs-pill" class="text-xs text-zinc-400 flex flex-wrap items-center gap-2 min-h-[1.25rem]">
+                            <!-- Dynamically populated selected CPU spec summary -->
+                        </div>
+                    </div>
+
+                    <!-- GPU / Graphics -->
+                    <div class="flex flex-col gap-2">
+                        <label for="gpu-select" class="text-sm font-medium text-zinc-300" id="gpu-label">GPU / Graphics Tier</label>
+                        <select id="gpu-select" class="w-full rounded-xl bg-zinc-900 border border-zinc-700 text-white px-4 py-3 text-sm focus:outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 transition cursor-pointer">
+                            <!-- Dynamically populated by JS -->
+                        </select>
+                    </div>
+
+                    <!-- RAM / Unified Memory -->
+                    <div class="flex flex-col gap-2">
+                        <label for="ram-select" class="text-sm font-medium text-zinc-300" id="ram-label">System RAM</label>
+                        <select id="ram-select" class="w-full rounded-xl bg-zinc-900 border border-zinc-700 text-white px-4 py-3 text-sm focus:outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 transition cursor-pointer">
+                            <option value="8">8 GB</option>
+                            <option value="16" selected>16 GB</option>
+                            <option value="32">32 GB</option>
+                            <option value="64">64 GB</option>
+                            <option value="128">128 GB+</option>
+                        </select>
+                    </div>
+
+                    <!-- Storage -->
+                    <div class="flex flex-col gap-2">
+                        <label for="storage-input" class="text-sm font-medium text-zinc-300">Free Storage Available (GB)</label>
+                        <div class="relative">
+                            <input type="number" id="storage-input" min="0" max="50000" step="10" value="500" oninput="evaluateSpecs()" class="w-full rounded-xl bg-zinc-900 border border-zinc-700 text-white px-4 py-3 pr-14 text-sm focus:outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 transition" placeholder="e.g., 500">
+                            <span class="absolute right-4 top-1/2 -translate-y-1/2 text-xs font-semibold text-zinc-500 pointer-events-none">GB</span>
+                        </div>
+                        <div id="storage-hint" class="text-xs text-zinc-500">Recommended: 250 GB+ for game dev, 3D caches &amp; video.</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Action Button -->
+            <div class="flex justify-center sm:justify-end">
+                <button type="button" onclick="evaluateSpecs()" class="w-full sm:w-auto px-8 py-3.5 rounded-2xl bg-indigo-600 hover:bg-indigo-500 text-white font-semibold text-sm sm:text-base shadow-lg shadow-indigo-600/25 hover:shadow-indigo-500/40 transition active:scale-[0.98] flex items-center justify-center gap-2 cursor-pointer">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                    </svg>
+                    Check My Specs
+                </button>
+            </div>
+        </main>
+
+        <!-- Overall Score / Summary Banner -->
+        <section id="summary-banner" class="glass-card rounded-3xl p-5 sm:p-6 mb-6 flex flex-col sm:flex-row items-center justify-between gap-4 border-l-4 border-l-indigo-500 animate-fade-in">
+            <div>
+                <div class="text-xs font-semibold uppercase tracking-wider text-zinc-400 mb-1">Overall Creator Readiness</div>
+                <div id="overall-title" class="text-xl sm:text-2xl font-bold text-white">Solid Mid-Range Rig</div>
+                <p id="overall-desc" class="text-sm text-zinc-400 mt-1">Capable of handling most multimedia workflows comfortably.</p>
+            </div>
+            <div class="flex items-center gap-4 shrink-0">
+                <div class="text-right">
+                    <div class="text-xs text-zinc-400">Studio Score</div>
+                    <div id="overall-score" class="text-3xl font-extrabold text-indigo-400">78<span class="text-base text-zinc-500 font-medium">/100</span></div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Results Table Section -->
+        <section class="glass-card rounded-3xl overflow-hidden shadow-2xl animate-fade-in">
+            <div class="px-6 py-4 border-b border-zinc-800/80 flex flex-wrap items-center justify-between gap-2">
+                <h2 class="text-base font-bold text-white flex items-center gap-2">
+                    <span>Compatibility Breakdown</span>
+                    <span id="os-badge" class="text-xs font-medium px-2.5 py-0.5 rounded-full bg-zinc-800 text-zinc-300 border border-zinc-700">Windows</span>
+                </h2>
+                <div class="flex items-center gap-3 text-xs text-zinc-400">
+                    <span class="inline-flex items-center gap-1"><span class="w-2 h-2 rounded-full bg-emerald-500"></span>Optimal</span>
+                    <span class="inline-flex items-center gap-1"><span class="w-2 h-2 rounded-full bg-sky-500"></span>Good</span>
+                    <span class="inline-flex items-center gap-1"><span class="w-2 h-2 rounded-full bg-amber-500"></span>Limited</span>
+                    <span class="inline-flex items-center gap-1"><span class="w-2 h-2 rounded-full bg-rose-500"></span>Not Rec.</span>
+                </div>
+            </div>
+
+            <div class="overflow-x-auto">
+                <table class="w-full text-left border-collapse">
+                    <thead>
+                        <tr class="border-b border-zinc-800/80 bg-zinc-900/40 text-xs font-semibold uppercase tracking-wider text-zinc-400">
+                            <th class="px-6 py-4">Task / Discipline</th>
+                            <th class="px-6 py-4">Status</th>
+                            <th class="px-6 py-4">Recommended Software</th>
+                            <th class="px-6 py-4">Short Summary & Bottlenecks</th>
+                        </tr>
+                    </thead>
+                    <tbody id="results-tbody" class="divide-y divide-zinc-800/60 text-sm">
+                        <!-- Dynamically populated by JS -->
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        <!-- Footer -->
+        <footer class="text-center text-zinc-500 text-xs mt-10 pb-6">
+            Multimedia Creator PC Spec Checker &bull; Runs 100% locally in your browser &bull; Scores are general estimates based on typical creator workloads.
+        </footer>
+    </div>
+
+    <script>
+        // Current selected OS state
+        let currentOS = 'windows';
+
+        // Comprehensive CPU Database with Single-Core (sc), Multi-Core (mc), Cores, and Architecture metadata
+        const intelCoreDesktop = [
+            // Intel Core Ultra (Series 2 - Arrow Lake / 2024-2026)
+            { id: 'u9-285k', group: 'Intel Core Ultra (Series 2)', label: 'Intel Core Ultra 9 285K (24C)', cores: '24 (8P+16E)', sc: 98, mc: 97, tier: 4 },
+            { id: 'u7-265k', group: 'Intel Core Ultra (Series 2)', label: 'Intel Core Ultra 7 265K (20C)', cores: '20 (8P+12E)', sc: 94, mc: 88, tier: 3 },
+            { id: 'u5-245k', group: 'Intel Core Ultra (Series 2)', label: 'Intel Core Ultra 5 245K (14C)', cores: '14 (6P+8E)', sc: 90, mc: 74, tier: 3 },
+            // Intel Core 14th Gen
+            { id: 'i9-14900ks', group: 'Intel Core 14th Gen', label: 'Intel Core i9-14900KS (24C)', cores: '24 (8P+16E)', sc: 97, mc: 95, tier: 4 },
+            { id: 'i9-14900k', group: 'Intel Core 14th Gen', label: 'Intel Core i9-14900K (24C)', cores: '24 (8P+16E)', sc: 95, mc: 93, tier: 4 },
+            { id: 'i7-14700k', group: 'Intel Core 14th Gen', label: 'Intel Core i7-14700K (20C)', cores: '20 (8P+12E)', sc: 91, mc: 84, tier: 3 },
+            { id: 'i5-14600k', group: 'Intel Core 14th Gen', label: 'Intel Core i5-14600K (14C)', cores: '14 (6P+8E)', sc: 86, mc: 68, tier: 2 },
+            { id: 'i5-14400f', group: 'Intel Core 14th Gen', label: 'Intel Core i5-14400 / 14400F (10C)', cores: '10 (6P+4E)', sc: 76, mc: 54, tier: 2 },
+            { id: 'i3-14100', group: 'Intel Core 14th Gen', label: 'Intel Core i3-14100 / 14100F (4C)', cores: '4 (4P)', sc: 70, mc: 32, tier: 1 },
+            // Intel Core 13th Gen
+            { id: 'i9-13900k', group: 'Intel Core 13th Gen', label: 'Intel Core i9-13900K (24C)', cores: '24 (8P+16E)', sc: 92, mc: 90, tier: 4 },
+            { id: 'i7-13700k', group: 'Intel Core 13th Gen', label: 'Intel Core i7-13700K (16C)', cores: '16 (8P+8E)', sc: 88, mc: 76, tier: 3 },
+            { id: 'i5-13600k', group: 'Intel Core 13th Gen', label: 'Intel Core i5-13600K (14C)', cores: '14 (6P+8E)', sc: 84, mc: 64, tier: 2 },
+            { id: 'i5-13400', group: 'Intel Core 13th Gen', label: 'Intel Core i5-13400 / 13400F (10C)', cores: '10 (6P+4E)', sc: 74, mc: 50, tier: 2 },
+            { id: 'i3-13100', group: 'Intel Core 13th Gen', label: 'Intel Core i3-13100 / 13100F (4C)', cores: '4 (4P)', sc: 68, mc: 30, tier: 1 },
+            // Intel Core 12th Gen
+            { id: 'i9-12900k', group: 'Intel Core 12th Gen', label: 'Intel Core i9-12900K (16C)', cores: '16 (8P+8E)', sc: 85, mc: 74, tier: 3 },
+            { id: 'i7-12700k', group: 'Intel Core 12th Gen', label: 'Intel Core i7-12700K (12C)', cores: '12 (8P+4E)', sc: 81, mc: 65, tier: 3 },
+            { id: 'i5-12600k', group: 'Intel Core 12th Gen', label: 'Intel Core i5-12600K (10C)', cores: '10 (6P+4E)', sc: 78, mc: 54, tier: 2 },
+            { id: 'i5-12400f', group: 'Intel Core 12th Gen', label: 'Intel Core i5-12400 / 12400F (6C)', cores: '6 (6P)', sc: 72, mc: 44, tier: 2 },
+            { id: 'i3-12100f', group: 'Intel Core 12th Gen', label: 'Intel Core i3-12100 / 12100F (4C)', cores: '4 (4P)', sc: 64, mc: 28, tier: 1 },
+            // Intel Core 10th / 11th Gen
+            { id: 'i9-11900k', group: 'Intel Core 10th–11th Gen', label: 'Intel Core i9-11900K (8C)', cores: '8C / 16T', sc: 71, mc: 50, tier: 2 },
+            { id: 'i7-11700k', group: 'Intel Core 10th–11th Gen', label: 'Intel Core i7-11700K (8C)', cores: '8C / 16T', sc: 68, mc: 48, tier: 2 },
+            { id: 'i5-11400', group: 'Intel Core 10th–11th Gen', label: 'Intel Core i5-11400 / 11400F (6C)', cores: '6C / 12T', sc: 62, mc: 38, tier: 1 },
+            { id: 'i9-10900k', group: 'Intel Core 10th–11th Gen', label: 'Intel Core i9-10900K (10C)', cores: '10C / 20T', sc: 65, mc: 54, tier: 2 },
+            { id: 'i7-10700k', group: 'Intel Core 10th–11th Gen', label: 'Intel Core i7-10700K (8C)', cores: '8C / 16T', sc: 62, mc: 46, tier: 2 },
+            { id: 'i5-10400', group: 'Intel Core 10th–11th Gen', label: 'Intel Core i5-10400 / 10400F (6C)', cores: '6C / 12T', sc: 56, mc: 34, tier: 1 },
+            { id: 'i3-10100', group: 'Intel Core 10th–11th Gen', label: 'Intel Core i3-10100 / 10100F (4C)', cores: '4C / 8T', sc: 50, mc: 24, tier: 1 },
+            // Intel Core Ultra Mobile
+            { id: 'u9-185h', group: 'Intel Core Ultra Mobile', label: 'Intel Core Ultra 9 185H / 288V (Laptop)', cores: '16C / 22T', sc: 82, mc: 62, tier: 3 },
+            { id: 'u7-155h', group: 'Intel Core Ultra Mobile', label: 'Intel Core Ultra 7 155H / 258V (Laptop)', cores: '16C / 22T', sc: 78, mc: 56, tier: 2 },
+            { id: 'u5-125h', group: 'Intel Core Ultra Mobile', label: 'Intel Core Ultra 5 125H / 226V (Laptop)', cores: '14C / 18T', sc: 72, mc: 46, tier: 2 },
+        ];
+
+        const amdRyzenDesktop = [
+            // AMD Ryzen 9000 Series (Zen 5)
+            { id: 'r9-9950x3d', group: 'AMD Ryzen 9000 Series (Zen 5)', label: 'AMD Ryzen 9 9950X3D (16C)', cores: '16C / 32T', sc: 99, mc: 98, tier: 4 },
+            { id: 'r9-9950x', group: 'AMD Ryzen 9000 Series (Zen 5)', label: 'AMD Ryzen 9 9950X (16C)', cores: '16C / 32T', sc: 98, mc: 97, tier: 4 },
+            { id: 'r9-9900x', group: 'AMD Ryzen 9000 Series (Zen 5)', label: 'AMD Ryzen 9 9900X (12C)', cores: '12C / 24T', sc: 95, mc: 84, tier: 3 },
+            { id: 'r7-9800x3d', group: 'AMD Ryzen 9000 Series (Zen 5)', label: 'AMD Ryzen 7 9800X3D (8C)', cores: '8C / 16T', sc: 97, mc: 72, tier: 3 },
+            { id: 'r7-9700x', group: 'AMD Ryzen 9000 Series (Zen 5)', label: 'AMD Ryzen 7 9700X (8C)', cores: '8C / 16T', sc: 93, mc: 68, tier: 3 },
+            { id: 'r5-9600x', group: 'AMD Ryzen 9000 Series (Zen 5)', label: 'AMD Ryzen 5 9600X (6C)', cores: '6C / 12T', sc: 90, mc: 56, tier: 2 },
+            // AMD Ryzen 7000 Series (Zen 4)
+            { id: 'r9-7950x3d', group: 'AMD Ryzen 7000 Series (Zen 4)', label: 'AMD Ryzen 9 7950X3D (16C)', cores: '16C / 32T', sc: 92, mc: 93, tier: 4 },
+            { id: 'r9-7950x', group: 'AMD Ryzen 7000 Series (Zen 4)', label: 'AMD Ryzen 9 7950X (16C)', cores: '16C / 32T', sc: 92, mc: 94, tier: 4 },
+            { id: 'r9-7900x', group: 'AMD Ryzen 7000 Series (Zen 4)', label: 'AMD Ryzen 9 7900X / 7900 (12C)', cores: '12C / 24T', sc: 89, mc: 79, tier: 3 },
+            { id: 'r7-7800x3d', group: 'AMD Ryzen 7000 Series (Zen 4)', label: 'AMD Ryzen 7 7800X3D (8C)', cores: '8C / 16T', sc: 90, mc: 62, tier: 3 },
+            { id: 'r7-7700x', group: 'AMD Ryzen 7000 Series (Zen 4)', label: 'AMD Ryzen 7 7700X / 7700 (8C)', cores: '8C / 16T', sc: 87, mc: 61, tier: 3 },
+            { id: 'r5-7600x', group: 'AMD Ryzen 7000 Series (Zen 4)', label: 'AMD Ryzen 5 7600X / 7600 (6C)', cores: '6C / 12T', sc: 84, mc: 49, tier: 2 },
+            // AMD Ryzen 5000 Series (Zen 3)
+            { id: 'r9-5950x', group: 'AMD Ryzen 5000 Series (Zen 3)', label: 'AMD Ryzen 9 5950X (16C)', cores: '16C / 32T', sc: 74, mc: 76, tier: 3 },
+            { id: 'r9-5900x', group: 'AMD Ryzen 5000 Series (Zen 3)', label: 'AMD Ryzen 9 5900X (12C)', cores: '12C / 24T', sc: 73, mc: 66, tier: 3 },
+            { id: 'r7-5800x3d', group: 'AMD Ryzen 5000 Series (Zen 3)', label: 'AMD Ryzen 7 5800X3D (8C)', cores: '8C / 16T', sc: 74, mc: 52, tier: 2 },
+            { id: 'r7-5700x', group: 'AMD Ryzen 5000 Series (Zen 3)', label: 'AMD Ryzen 7 5700X / 5800X (8C)', cores: '8C / 16T', sc: 71, mc: 50, tier: 2 },
+            { id: 'r5-5600x', group: 'AMD Ryzen 5000 Series (Zen 3)', label: 'AMD Ryzen 5 5600X / 5600 (6C)', cores: '6C / 12T', sc: 68, mc: 40, tier: 2 },
+            { id: 'r3-5300g', group: 'AMD Ryzen 5000 Series (Zen 3)', label: 'AMD Ryzen 3 5300G / 4100 (4C)', cores: '4C / 8T', sc: 56, mc: 26, tier: 1 },
+            // AMD Ryzen 3000 Series (Zen 2)
+            { id: 'r9-3950x', group: 'AMD Ryzen 3000 Series (Zen 2)', label: 'AMD Ryzen 9 3950X (16C)', cores: '16C / 32T', sc: 62, mc: 68, tier: 3 },
+            { id: 'r9-3900x', group: 'AMD Ryzen 3000 Series (Zen 2)', label: 'AMD Ryzen 9 3900X (12C)', cores: '12C / 24T', sc: 60, mc: 58, tier: 2 },
+            { id: 'r7-3700x', group: 'AMD Ryzen 3000 Series (Zen 2)', label: 'AMD Ryzen 7 3700X / 3800X (8C)', cores: '8C / 16T', sc: 58, mc: 42, tier: 2 },
+            { id: 'r5-3600', group: 'AMD Ryzen 3000 Series (Zen 2)', label: 'AMD Ryzen 5 3600 / 3600X (6C)', cores: '6C / 12T', sc: 55, mc: 34, tier: 1 },
+            { id: 'r3-3300x', group: 'AMD Ryzen 3000 Series (Zen 2)', label: 'AMD Ryzen 3 3100 / 3300X (4C)', cores: '4C / 8T', sc: 52, mc: 24, tier: 1 },
+        ];
+
+        const workstationCPUs = [
+            { id: 'tr-7995wx', group: 'AMD Threadripper (Workstation)', label: 'AMD Threadripper PRO 7995WX (96C)', cores: '96C / 192T', sc: 90, mc: 100, tier: 4 },
+            { id: 'tr-7985wx', group: 'AMD Threadripper (Workstation)', label: 'AMD Threadripper PRO 7985WX (64C)', cores: '64C / 128T', sc: 90, mc: 100, tier: 4 },
+            { id: 'tr-7980x', group: 'AMD Threadripper (Workstation)', label: 'AMD Threadripper 7980X (64C)', cores: '64C / 128T', sc: 91, mc: 100, tier: 4 },
+            { id: 'tr-7970x', group: 'AMD Threadripper (Workstation)', label: 'AMD Threadripper 7970X (32C)', cores: '32C / 64T', sc: 91, mc: 99, tier: 4 },
+            { id: 'tr-7960x', group: 'AMD Threadripper (Workstation)', label: 'AMD Threadripper 7960X (24C)', cores: '24C / 48T', sc: 90, mc: 96, tier: 4 },
+            { id: 'tr-5995wx', group: 'AMD Threadripper (Workstation)', label: 'AMD Threadripper PRO 5995WX (64C)', cores: '64C / 128T', sc: 74, mc: 98, tier: 4 },
+            { id: 'tr-3970x', group: 'AMD Threadripper (Workstation)', label: 'AMD Threadripper 3970X (32C)', cores: '32C / 64T', sc: 62, mc: 86, tier: 4 },
+            { id: 'xeon-w9-3495x', group: 'Intel Xeon Workstation', label: 'Intel Xeon w9-3495X (56C)', cores: '56C / 112T', sc: 82, mc: 100, tier: 4 },
+            { id: 'xeon-w7-2495x', group: 'Intel Xeon Workstation', label: 'Intel Xeon w7-2495X (24C)', cores: '24C / 48T', sc: 80, mc: 88, tier: 4 },
+        ];
+
+        const appleSiliconCPUs = [
+            // Apple M5 Series (Latest 2025/2026)
+            { id: 'm5-max', group: 'Apple M5 Series', label: 'Apple M5 Max (16–18C)', cores: '16–18C', sc: 100, mc: 96, tier: 4 },
+            { id: 'm5-pro', group: 'Apple M5 Series', label: 'Apple M5 Pro (12–14C)', cores: '12–14C', sc: 99, mc: 86, tier: 3 },
+            { id: 'm5', group: 'Apple M5 Series', label: 'Apple M5 (10C)', cores: '10C', sc: 97, mc: 68, tier: 3 },
+            // Apple M4 Series
+            { id: 'm4-ultra', group: 'Apple M4 Series', label: 'Apple M4 Ultra (32C)', cores: '32C', sc: 97, mc: 100, tier: 4 },
+            { id: 'm4-max', group: 'Apple M4 Series', label: 'Apple M4 Max (14–16C)', cores: '14–16C', sc: 97, mc: 92, tier: 4 },
+            { id: 'm4-pro', group: 'Apple M4 Series', label: 'Apple M4 Pro (12–14C)', cores: '12–14C', sc: 96, mc: 82, tier: 3 },
+            { id: 'm4', group: 'Apple M4 Series', label: 'Apple M4 (10C)', cores: '10C', sc: 95, mc: 62, tier: 2 },
+            // Apple M3 Series
+            { id: 'm3-ultra', group: 'Apple M3 Series', label: 'Apple M3 Ultra (28–32C)', cores: '28–32C', sc: 89, mc: 98, tier: 4 },
+            { id: 'm3-max', group: 'Apple M3 Series', label: 'Apple M3 Max (14–16C)', cores: '14–16C', sc: 89, mc: 86, tier: 4 },
+            { id: 'm3-pro', group: 'Apple M3 Series', label: 'Apple M3 Pro (11–12C)', cores: '11–12C', sc: 88, mc: 66, tier: 3 },
+            { id: 'm3', group: 'Apple M3 Series', label: 'Apple M3 (8C)', cores: '8C', sc: 87, mc: 52, tier: 2 },
+            // Apple M2 Series
+            { id: 'm2-ultra', group: 'Apple M2 Series', label: 'Apple M2 Ultra (24C)', cores: '24C', sc: 82, mc: 92, tier: 4 },
+            { id: 'm2-max', group: 'Apple M2 Series', label: 'Apple M2 Max (12C)', cores: '12C', sc: 81, mc: 68, tier: 3 },
+            { id: 'm2-pro', group: 'Apple M2 Series', label: 'Apple M2 Pro (10–12C)', cores: '10–12C', sc: 80, mc: 62, tier: 3 },
+            { id: 'm2', group: 'Apple M2 Series', label: 'Apple M2 (8C)', cores: '8C', sc: 79, mc: 46, tier: 2 },
+            // Apple M1 Series
+            { id: 'm1-ultra', group: 'Apple M1 Series', label: 'Apple M1 Ultra (20C)', cores: '20C', sc: 75, mc: 84, tier: 4 },
+            { id: 'm1-max', group: 'Apple M1 Series', label: 'Apple M1 Max (10C)', cores: '10C', sc: 74, mc: 58, tier: 3 },
+            { id: 'm1-pro', group: 'Apple M1 Series', label: 'Apple M1 Pro (8–10C)', cores: '8–10C', sc: 73, mc: 52, tier: 2 },
+            { id: 'm1', group: 'Apple M1 Series', label: 'Apple M1 (8C)', cores: '8C', sc: 72, mc: 42, tier: 2 },
+            // Legacy Intel Macs
+            { id: 'mac-xeon-28c', group: 'Legacy Intel Macs', label: 'Intel Xeon W-3275M (Mac Pro 28C)', cores: '28C / 56T', sc: 58, mc: 74, tier: 3 },
+            { id: 'mac-i9-9980hk', group: 'Legacy Intel Macs', label: 'Intel Core i9-9980HK / 10910 (8–10C)', cores: '8–10C', sc: 56, mc: 44, tier: 2 },
+            { id: 'mac-i7-9750h', group: 'Legacy Intel Macs', label: 'Intel Core i7 (Quad / 6-Core Intel Mac)', cores: '4–6C', sc: 48, mc: 32, tier: 1 },
+            { id: 'mac-i5-quad', group: 'Legacy Intel Macs', label: 'Intel Core i5 (Dual / Quad-Core Intel Mac)', cores: '2–4C', sc: 40, mc: 22, tier: 1 },
+        ];
+
+        const linuxArmCPUs = [
+            { id: 'arm-ampere-128', group: 'ARM64 / Linux Workstations', label: 'Ampere Altra Max M128-30 (128C ARM64)', cores: '128C ARM64', sc: 68, mc: 100, tier: 4 },
+            { id: 'arm-snap-x-elite', group: 'ARM64 / Linux Workstations', label: 'Qualcomm Snapdragon X Elite (12C ARM64)', cores: '12C ARM64', sc: 82, mc: 64, tier: 3 },
+            { id: 'arm-apple-asahi', group: 'ARM64 / Linux Workstations', label: 'Apple Silicon (M1–M3 via Asahi Linux)', cores: '8–24C ARM64', sc: 82, mc: 66, tier: 3 },
+        ];
+
+        // Hardware options tailored by OS
+        const osHardwareOptions = {
+            windows: {
+                badge: 'Windows',
+                cpuLabel: 'CPU / Processor (Intel Core, Ultra, AMD Ryzen, Threadripper)',
+                gpuLabel: 'GPU / Graphics Tier (VRAM)',
+                ramLabel: 'System RAM',
+                cpus: [...intelCoreDesktop, ...amdRyzenDesktop, ...workstationCPUs],
+                defaultCpu: 'r7-7700x',
+                gpus: [
+                    { value: 1, label: 'Integrated Graphics (Intel UHD / AMD Vega)' },
+                    { value: 2, label: 'Entry Dedicated (4 GB VRAM - e.g., GTX 1650 / RTX 3050)' },
+                    { value: 3, label: 'Mid-Range (6–8 GB VRAM - e.g., RTX 3060 / 4060 / 5060)' },
+                    { value: 4, label: 'High-End (12–16 GB VRAM - e.g., RTX 4070 Ti / 4080 / 5070 Ti)' },
+                    { value: 5, label: 'Enthusiast (16–32 GB+ VRAM - e.g., RTX 4090 / 5090 / A6000)' }
+                ]
+            },
+            linux: {
+                badge: 'Linux',
+                cpuLabel: 'CPU / Processor (Ryzen, Threadripper, Intel Core, Xeon, ARM64)',
+                gpuLabel: 'GPU / Graphics Tier (VRAM)',
+                ramLabel: 'System RAM',
+                cpus: [...amdRyzenDesktop, ...workstationCPUs, ...intelCoreDesktop, ...linuxArmCPUs],
+                defaultCpu: 'r9-7900x',
+                gpus: [
+                    { value: 1, label: 'Integrated Graphics (Intel / AMD iGPU)' },
+                    { value: 2, label: 'Entry Dedicated (4 GB VRAM - e.g., GTX 1650 / RX 6400)' },
+                    { value: 3, label: 'Mid-Range (6–8 GB VRAM - e.g., RTX 3060 / RX 6600 XT)' },
+                    { value: 4, label: 'High-End (12–16 GB VRAM - e.g., RTX 4070 / RX 7800 XT)' },
+                    { value: 5, label: 'Enthusiast (16–32 GB+ VRAM - e.g., RTX 4090 / 5090 / RX 7900 XTX)' }
+                ]
+            },
+            macos: {
+                badge: 'macOS',
+                cpuLabel: 'Processor / Apple Silicon Chip & Legacy Intel',
+                gpuLabel: 'Integrated / Unified GPU Cores',
+                ramLabel: 'Unified Memory / RAM',
+                cpus: [...appleSiliconCPUs],
+                defaultCpu: 'm3-pro',
+                gpus: [
+                    { value: 1, label: 'Intel Integrated / Legacy AMD Graphics' },
+                    { value: 2, label: 'Apple Silicon Base GPU (7–10 Core)' },
+                    { value: 3, label: 'Apple Silicon Pro GPU (14–20 Core)' },
+                    { value: 4, label: 'Apple Silicon Max GPU (30–40 Core)' },
+                    { value: 5, label: 'Apple Silicon Ultra GPU (60–80+ Core)' }
+                ]
+            }
+        };
+
+        // Helper: find currently selected CPU object
+        function getSelectedCPU() {
+            const list = osHardwareOptions[currentOS].cpus;
+            const id = document.getElementById('cpu-select').value;
+            return list.find(c => c.id === id) || list[0];
+        }
+
+        // Render grouped <optgroup> options into #cpu-select with optional search query
+        function renderCPUOptions(searchQuery = '', preferredId = null) {
+            const cpuSelect = document.getElementById('cpu-select');
+            const badge = document.getElementById('cpu-count-badge');
+            const q = searchQuery.trim().toLowerCase();
+            const list = osHardwareOptions[currentOS].cpus;
+
+            const filtered = q
+                ? list.filter(c =>
+                    c.label.toLowerCase().includes(q) ||
+                    c.group.toLowerCase().includes(q) ||
+                    c.cores.toLowerCase().includes(q)
+                )
+                : list;
+
+            badge.textContent = `${filtered.length} CPU${filtered.length === 1 ? '' : 's'}`;
+
+            if (filtered.length === 0) {
+                cpuSelect.innerHTML = `<option value="">No matching processors found</option>`;
+                document.getElementById('cpu-specs-pill').innerHTML = `<span class="text-rose-400">Try a different search keyword.</span>`;
+                return;
+            }
+
+            // Group by optgroup
+            const groups = {};
+            filtered.forEach(cpu => {
+                if (!groups[cpu.group]) groups[cpu.group] = [];
+                groups[cpu.group].push(cpu);
+            });
+
+            cpuSelect.innerHTML = Object.entries(groups).map(([groupName, items]) => {
+                const optionsHtml = items.map(c => `<option value="${c.id}">${c.label}</option>`).join('');
+                return `<optgroup label="${groupName}">${optionsHtml}</optgroup>`;
+            }).join('');
+
+            // Restore preferred selection if available in filtered list
+            const targetId = preferredId && filtered.some(c => c.id === preferredId)
+                ? preferredId
+                : (filtered.some(c => c.id === osHardwareOptions[currentOS].defaultCpu)
+                    ? osHardwareOptions[currentOS].defaultCpu
+                    : filtered[0].id);
+
+            cpuSelect.value = targetId;
+            updateCPUSpecPill();
+        }
+
+        // Update the mini spec pill below CPU dropdown
+        function updateCPUSpecPill() {
+            const cpu = getSelectedCPU();
+            const pill = document.getElementById('cpu-specs-pill');
+            if (!cpu) return;
+            pill.innerHTML = `
+                <span class="px-2 py-0.5 rounded-md bg-zinc-800/90 border border-zinc-700/70 text-zinc-200 font-medium">${cpu.cores}</span>
+                <span class="px-2 py-0.5 rounded-md bg-zinc-800/90 border border-zinc-700/70 text-indigo-300">Single-Core: ${cpu.sc}/100</span>
+                <span class="px-2 py-0.5 rounded-md bg-zinc-800/90 border border-zinc-700/70 text-purple-300">Multi-Core: ${cpu.mc}/100</span>
+            `;
+        }
+
+        // Search input handler
+        function filterCPUs() {
+            const query = document.getElementById('cpu-search').value;
+            const currentId = document.getElementById('cpu-select').value;
+            renderCPUOptions(query, currentId);
+            evaluateSpecs();
+        }
+
+        // Update dropdowns when switching OS
+        function selectOS(os) {
+            currentOS = os;
+
+            // Update card styles
+            ['windows', 'macos', 'linux'].forEach(id => {
+                const el = document.getElementById(`os-${id}`);
+                if (id === os) {
+                    el.classList.add('active');
+                } else {
+                    el.classList.remove('active');
+                }
+            });
+
+            const config = osHardwareOptions[os];
+            document.getElementById('cpu-label').textContent = config.cpuLabel;
+            document.getElementById('gpu-label').textContent = config.gpuLabel;
+            document.getElementById('ram-label').textContent = config.ramLabel;
+            document.getElementById('os-badge').textContent = config.badge;
+
+            // Clear search bar on OS switch
+            document.getElementById('cpu-search').value = '';
+            renderCPUOptions('', config.defaultCpu);
+
+            const gpuSelect = document.getElementById('gpu-select');
+            const prevGpu = gpuSelect.value || '3';
+            gpuSelect.innerHTML = config.gpus.map(g => `<option value="${g.value}">${g.label}</option>`).join('');
+            gpuSelect.value = prevGpu;
+
+            // Automatically re-evaluate for smooth UX
+            evaluateSpecs();
+        }
+
+        // Load Quick Presets
+        function loadPreset(preset) {
+            if (preset === 'budget') {
+                selectOS('windows');
+                document.getElementById('cpu-select').value = 'i3-12100f';
+                document.getElementById('gpu-select').value = '1';
+                document.getElementById('ram-select').value = '8';
+                document.getElementById('storage-input').value = '100';
+            } else if (preset === 'midrange') {
+                selectOS('windows');
+                document.getElementById('cpu-select').value = 'i5-14600k';
+                document.getElementById('gpu-select').value = '3';
+                document.getElementById('ram-select').value = '16';
+                document.getElementById('storage-input').value = '500';
+            } else if (preset === 'pro') {
+                selectOS('windows');
+                document.getElementById('cpu-select').value = 'r9-9950x';
+                document.getElementById('gpu-select').value = '5';
+                document.getElementById('ram-select').value = '64';
+                document.getElementById('storage-input').value = '2000';
+            } else if (preset === 'macM3Pro') {
+                selectOS('macos');
+                document.getElementById('cpu-select').value = 'm3-pro';
+                document.getElementById('gpu-select').value = '3';
+                document.getElementById('ram-select').value = '16';
+                document.getElementById('storage-input').value = '500';
+            } else if (preset === 'linuxDev') {
+                selectOS('linux');
+                document.getElementById('cpu-select').value = 'r9-7950x';
+                document.getElementById('gpu-select').value = '4';
+                document.getElementById('ram-select').value = '32';
+                document.getElementById('storage-input').value = '1000';
+            }
+            updateCPUSpecPill();
+            evaluateSpecs();
+        }
+
+        // Helper to map score to Status Badge
+        function getStatusBadge(score) {
+            if (score >= 82) {
+                return {
+                    label: 'Optimal / Smooth',
+                    classes: 'bg-emerald-500/15 text-emerald-400 border-emerald-500/30',
+                    dot: 'bg-emerald-400'
+                };
+            } else if (score >= 60) {
+                return {
+                    label: 'Playable / Good',
+                    classes: 'bg-sky-500/15 text-sky-400 border-sky-500/30',
+                    dot: 'bg-sky-400'
+                };
+            } else if (score >= 40) {
+                return {
+                    label: 'Struggles / Limited',
+                    classes: 'bg-amber-500/15 text-amber-400 border-amber-500/30',
+                    dot: 'bg-amber-400'
+                };
+            } else {
+                return {
+                    label: 'Not Recommended',
+                    classes: 'bg-rose-500/15 text-rose-400 border-rose-500/30',
+                    dot: 'bg-rose-400'
+                };
+            }
+        }
+
+        // Main Spec Evaluation Logic
+        function evaluateSpecs() {
+            const cpuObj = getSelectedCPU();
+            if (!cpuObj) return;
+            updateCPUSpecPill();
+
+            const cpuTier = cpuObj.tier; // 1..4
+            const cpuSC = cpuObj.sc / 100; // 0..1 single-core factor
+            const cpuMC = cpuObj.mc / 100; // 0..1 multi-core factor
+            const gpu = parseInt(document.getElementById('gpu-select').value, 10); // 1..5
+            const ram = parseInt(document.getElementById('ram-select').value, 10); // 8,16,32,64,128
+            const freeStorageGB = Math.max(0, parseFloat(document.getElementById('storage-input').value) || 0);
+            const os = currentOS;
+
+            // Normalize RAM to 1..5 scale
+            const ramScore = ram >= 128 ? 5 : ram >= 64 ? 4.5 : ram >= 32 ? 3.8 : ram >= 16 ? 2.6 : 1.2;
+            // Normalize Free Storage (GB) to 1..3 scale
+            const storageScore = freeStorageGB >= 500 ? 3 : freeStorageGB >= 150 ? 2 : 1;
+
+            // Update helper hint under storage input
+            const storageHint = document.getElementById('storage-hint');
+            if (freeStorageGB < 50) {
+                storageHint.textContent = 'Very low free space — heavy apps, caches, and projects may fail to install or save.';
+                storageHint.className = 'text-xs text-rose-400';
+            } else if (freeStorageGB < 150) {
+                storageHint.textContent = 'Tight space — fine for lightweight art/audio, limited for large games or 4K video.';
+                storageHint.className = 'text-xs text-amber-400';
+            } else {
+                storageHint.textContent = `${freeStorageGB} GB free — comfortable headroom for assets, caches, and builds.`;
+                storageHint.className = 'text-xs text-emerald-400';
+            }
+
+            // Recommended software by OS
+            const softwareMap = {
+                windows: {
+                    gamedev: 'Unreal Engine 5, Unity, Godot',
+                    lighting: 'Blender Cycles, Arnold, V-Ray, Redshift',
+                    animating: 'Maya, Blender, Toon Boom, After Effects',
+                    art: 'Photoshop, Clip Studio Paint, Krita',
+                    audio: 'FL Studio, Ableton Live, Reaper, Pro Tools',
+                    video: 'Premiere Pro, DaVinci Resolve, After Effects'
+                },
+                macos: {
+                    gamedev: 'Unity, Godot, Unreal Engine (Metal)',
+                    lighting: 'Blender Cycles (Metal), Redshift, Octane X',
+                    animating: 'Blender, Maya, Toon Boom, Final Cut Motion',
+                    art: 'Photoshop, Affinity Photo, Krita, Procreate (iPad)',
+                    audio: 'Logic Pro, Ableton Live, FL Studio, Reaper',
+                    video: 'Final Cut Pro, DaVinci Resolve, Premiere Pro'
+                },
+                linux: {
+                    gamedev: 'Godot (Native), Unity, Unreal Engine (Source)',
+                    lighting: 'Blender Cycles (CUDA/HIP/OptiX)',
+                    animating: 'Blender, OpenToonz, Tahoma2D',
+                    art: 'Krita, GIMP, Inkscape, MyPaint',
+                    audio: 'Reaper, Bitwig Studio, Ardour, LMMS',
+                    video: 'DaVinci Resolve, Kdenlive, Blender VSE'
+                }
+            };
+
+            // Evaluate individual tasks using Single-Core vs Multi-Core weights
+            const tasks = [
+                {
+                    name: 'Game Development',
+                    icon: '🎮',
+                    software: softwareMap[os].gamedev,
+                    score: Math.min(100, Math.round((cpuSC * 16) + (cpuMC * 22) + (gpu * 9.5) + (ramScore * 3.5) + (storageScore * 2.5))),
+                    getSummary: (s) => {
+                        const notes = [];
+                        if (gpu <= 2) notes.push('2D & lightweight 3D work well, but Unreal Engine 5 Lumen/Nanite will stutter.');
+                        else if (gpu >= 4) notes.push('Smooth real-time viewports, shader compilation, and testing in UE5/Unity.');
+                        else notes.push('Good for Unity, Godot, and medium-complexity 3D scenes.');
+                        if (cpuObj.mc >= 85) notes.push(`${cpuObj.label} compiles shaders and C++ rapidly.`);
+                        else if (cpuObj.mc < 40) notes.push('Lower multi-core score means slower shader & project builds.');
+                        if (ram <= 8) notes.push('8GB RAM will bottleneck heavy engine compiling.');
+                        if (freeStorageGB < 100) notes.push(`Only ${freeStorageGB}GB free — Unreal/Unity projects and build caches fill space quickly.`);
+                        if (os === 'linux') notes.push('Godot is native and blazing fast; UE5 requires manual setup.');
+                        if (os === 'macos' && cpuTier >= 2) notes.push('Great battery life & Metal support, though some Windows-only plugins need workarounds.');
+                        return notes.join(' ');
+                    }
+                },
+                {
+                    name: '3D Lighting & Rendering',
+                    icon: '💡',
+                    software: softwareMap[os].lighting,
+                    score: Math.min(100, Math.round((gpu * 12) + (cpuMC * 24) + (cpuSC * 6) + (ramScore * 3.5) + (storageScore * 1.5))),
+                    getSummary: (s) => {
+                        const notes = [];
+                        if (gpu === 1) notes.push('Integrated graphics lack dedicated ray-tracing cores; CPU renders will be very slow.');
+                        else if (gpu === 2) notes.push('4GB VRAM limits large textures and complex lighting setups in Cycles/Arnold.');
+                        else if (gpu === 3) notes.push('Solid for mid-size scenes, though heavy 4K textures may hit VRAM limits.');
+                        else notes.push('Excellent ray-tracing speed and ample VRAM headroom for complex lighting.');
+                        if (cpuObj.mc >= 90) notes.push('High multi-core headroom excels at CPU fallback rendering & light baking.');
+                        if (os === 'macos' && cpuTier >= 3) notes.push('Unified memory lets your GPU access far more RAM for massive scenes.');
+                        if (os === 'linux') notes.push('Blender Cycles often renders faster on Linux than Windows.');
+                        return notes.join(' ');
+                    }
+                },
+                {
+                    name: '3D & 2D Animating',
+                    icon: '🎬',
+                    software: softwareMap[os].animating,
+                    score: Math.min(100, Math.round((cpuSC * 20) + (cpuMC * 16) + (gpu * 7.5) + (ramScore * 5.5) + (storageScore * 2))),
+                    getSummary: (s) => {
+                        const notes = [];
+                        if (ram <= 8) notes.push('8GB RAM is a major bottleneck for timeline caching and complex rigs.');
+                        else if (ram === 16) notes.push('Handles 2D and standard 3D rigs well, though heavy simulations may slow playback.');
+                        else notes.push('Plenty of RAM for smooth real-time playback, rigging, and caching.');
+                        if (cpuObj.sc >= 85) notes.push('Strong single-core speed keeps rig evaluations & viewport scrubbing snappy.');
+                        else if (cpuTier <= 1) notes.push('Low core count/clock may drop frames during physics/cloth sims.');
+                        if (os === 'linux') notes.push('Blender and OpenToonz are fantastic here; Adobe Animate is not natively available.');
+                        return notes.join(' ');
+                    }
+                },
+                {
+                    name: 'Digital Art & Illustration',
+                    icon: '🎨',
+                    software: softwareMap[os].art,
+                    score: Math.min(100, Math.round((cpuSC * 28) + (cpuMC * 8) + (gpu * 4) + (ramScore * 7) + (storageScore * 3.5))),
+                    getSummary: (s) => {
+                        const notes = [];
+                        if (ram <= 8) notes.push('Fine for standard canvases, but huge 300 DPI files with 50+ layers will lag.');
+                        else notes.push('Effortless brushwork, large canvases, and responsive layer blending.');
+                        if (cpuObj.sc >= 85) notes.push('Fast single-core performance eliminates brush lag on complex filters.');
+                        if (os === 'linux') notes.push('Krita is superb on Linux, but Adobe Photoshop requires Wine/VMs or alternatives.');
+                        if (os === 'macos') notes.push('Color accuracy on Mac displays is a huge plus for digital illustrators.');
+                        return notes.join(' ');
+                    }
+                },
+                {
+                    name: 'Sound FX & Audio Production',
+                    icon: '🎧',
+                    software: softwareMap[os].audio,
+                    score: Math.min(100, Math.round((cpuSC * 26) + (cpuMC * 24) + (ramScore * 6) + (storageScore * 4) + (gpu * 1))),
+                    getSummary: (s) => {
+                        const notes = [];
+                        if (cpuTier <= 1) notes.push('Basic recording is fine, but stacking many VST plugins will cause crackling.');
+                        else if (cpuTier === 2) notes.push('Handles dozens of tracks and modern virtual instruments smoothly.');
+                        else notes.push('Effortless low-latency mixing, mastering, and massive orchestral libraries.');
+                        if (freeStorageGB < 100) notes.push(`Only ${freeStorageGB}GB free — large sample libraries & DAW packs need more space.`);
+                        if (os === 'macos') notes.push('Core Audio provides rock-solid, low-latency stability out of the box.');
+                        if (os === 'linux') notes.push('Reaper & Bitwig run great; some Windows-only VST plugins need bridging.');
+                        return notes.join(' ');
+                    }
+                },
+                {
+                    name: 'Video Editing & Compositing',
+                    icon: '🎞️',
+                    software: softwareMap[os].video,
+                    score: Math.min(100, Math.round((cpuSC * 14) + (cpuMC * 24) + (gpu * 8.5) + (ramScore * 5) + (storageScore * 4))),
+                    getSummary: (s) => {
+                        const notes = [];
+                        if (ram <= 8) notes.push('Limited to 1080p edits; After Effects & 4K timelines will frequently purge cache.');
+                        else if (ram === 16) notes.push('Comfortable for 1080p/light 4K editing; use proxies for complex effects.');
+                        else notes.push('Ready for smooth 4K/6K editing, color grading, and heavy VFX compositing.');
+                        if (freeStorageGB < 150) notes.push(`Only ${freeStorageGB}GB free — 4K footage and render caches can easily eat 100GB+.`);
+                        if (os === 'macos' && cpuTier >= 2) notes.push('Apple Silicon hardware media engines accelerate ProRes & H.265 dramatically.');
+                        if (os === 'linux') notes.push('DaVinci Resolve is a powerhouse on Linux (Studio version recommended for H.264/265).');
+                        return notes.join(' ');
+                    }
+                }
+            ];
+
+            // Render table rows
+            const tbody = document.getElementById('results-tbody');
+            tbody.innerHTML = tasks.map(task => {
+                const status = getStatusBadge(task.score);
+                const summaryText = task.getSummary(task.score);
+                return `
+                    <tr class="hover:bg-zinc-800/35 transition">
+                        <td class="px-6 py-4 whitespace-nowrap">
+                            <div class="flex items-center gap-3">
+                                <span class="text-2xl select-none">${task.icon}</span>
+                                <div>
+                                    <div class="font-semibold text-white">${task.name}</div>
+                                    <div class="text-xs text-zinc-500">Est. Score: ${task.score}/100</div>
+                                </div>
+                            </div>
+                        </td>
+                        <td class="px-6 py-4 whitespace-nowrap">
+                            <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold border ${status.classes}">
+                                <span class="w-1.5 h-1.5 rounded-full ${status.dot}"></span>
+                                ${status.label}
+                            </span>
+                        </td>
+                        <td class="px-6 py-4 text-zinc-300 text-xs sm:text-sm max-w-[200px]">
+                            ${task.software}
+                        </td>
+                        <td class="px-6 py-4 text-zinc-400 text-xs sm:text-sm leading-relaxed min-w-[260px]">
+                            ${summaryText}
+                        </td>
+                    </tr>
+                `;
+            }).join('');
+
+            // Calculate & update overall score banner
+            const avgScore = Math.round(tasks.reduce((sum, t) => sum + t.score, 0) / tasks.length);
+            document.getElementById('overall-score').innerHTML = `${avgScore}<span class="text-base text-zinc-500 font-medium">/100</span>`;
+
+            const banner = document.getElementById('summary-banner');
+            const titleEl = document.getElementById('overall-title');
+            const descEl = document.getElementById('overall-desc');
+            const scoreEl = document.getElementById('overall-score');
+
+            // Reset border color
+            banner.className = 'glass-card rounded-3xl p-5 sm:p-6 mb-6 flex flex-col sm:flex-row items-center justify-between gap-4 border-l-4 animate-fade-in';
+
+            if (avgScore >= 82) {
+                banner.classList.add('border-l-emerald-500');
+                scoreEl.className = 'text-3xl font-extrabold text-emerald-400';
+                titleEl.textContent = 'Pro Studio Workstation';
+                descEl.textContent = 'Your machine can breeze through demanding 3D lighting, game engines, 4K+ video, and massive audio projects.';
+            } else if (avgScore >= 60) {
+                banner.classList.add('border-l-sky-500');
+                scoreEl.className = 'text-3xl font-extrabold text-sky-400';
+                titleEl.textContent = 'Capable Creator Rig';
+                descEl.textContent = 'Great balance for most multimedia creation tasks with only minor compromises on the heaviest 3D or 4K workloads.';
+            } else if (avgScore >= 40) {
+                banner.classList.add('border-l-amber-500');
+                scoreEl.className = 'text-3xl font-extrabold text-amber-400';
+                titleEl.textContent = 'Entry-Level / Light Creator';
+                descEl.textContent = 'Best suited for digital art, 2D game dev, and light audio/video editing. Consider upgrading RAM or GPU for heavy 3D.';
+            } else {
+                banner.classList.add('border-l-rose-500');
+                scoreEl.className = 'text-3xl font-extrabold text-rose-400';
+                titleEl.textContent = 'Basic / Underpowered for Heavy Media';
+                descEl.textContent = 'Fine for lightweight 2D art and basic audio, but 3D rendering, modern game engines, and video editing will struggle.';
+            }
+        }
+
+        // Attach change listeners to dropdowns for instant updates
+        document.addEventListener('DOMContentLoaded', () => {
+            ['cpu-select', 'gpu-select', 'ram-select'].forEach(id => {
+                document.getElementById(id).addEventListener('change', evaluateSpecs);
+            });
+            document.getElementById('storage-input').addEventListener('input', evaluateSpecs);
+            // Initialize default view (Windows, Mid-Range)
+            selectOS('windows');
+        });
+    </script>
+</body>
+</html>
